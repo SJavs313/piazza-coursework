@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 # This creates a SQLite database file called piazza.db.
@@ -15,6 +15,13 @@ engine = create_engine(
     # We disable that check because FastAPI can handle requests in different threads.
     connect_args={"check_same_thread": False}
 )
+
+# Enable SQLite foreign key enforcement for every new database connection.
+@event.listens_for(engine, "connect")
+def enable_foreign_keys(dbapi_connection, connection_record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.close()
 
 # SessionLocal creates database sessions.
 # A session is the object we use to talk to the database.
