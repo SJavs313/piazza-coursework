@@ -1,13 +1,4 @@
-from fastapi import FastAPI
+from app.application import create_app
 
-app = FastAPI(
-    title="Piazza API",
-    description="Discussion platform for Advanced Cloud Computing coursework",
-    version="0.1.0"
-)
+app = create_app()
 
-
-@app.get("/health")
-def health_check():
-    return {"status": "ok"}
-    
