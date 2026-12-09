@@ -132,3 +132,8 @@
 - GitHub: https://github.com/SJavs313/piazza-coursework/commit/9068087
 
 ### Work completed - Piazza Functionality
+- Implemented authenticated post creation using FastAPI and SQLAlchemy.
+- Created Pydantic schemas for request validation and response formatting.
+- Implemented JWT-based author identification, UTC timestamps and multiple topic associations.
+- Successfully tested post creation, missing authentication, invalid topics and invalid expiry timestamps using Postman.
+- Verified database storage and topic associations, confirming that rejected requests created no additional records.
