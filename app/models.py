@@ -50,8 +50,8 @@ class Post(Base):
     # title will be in string format and cannot be null.
     title = Column(String, nullable=False)
 
-    # message will represent the actual message that users are trying to post.
-    message = Column(Text, nullable=False)
+    # message body will represent the actual message that users are trying to post.
+    body = Column(Text, nullable=False)
 
     # created_at is in DateTime format and represents when the time and date the post was published.
     created_at = Column(DateTime, nullable=False)
@@ -108,8 +108,8 @@ class Comment(Base):
     # post_id is a foreign key referencing the posts table. 
     post_id = Column(Integer, ForeignKey("posts.post_id"), nullable=False)
 
-    # message will represent the actual comment that users are trying to make on a post.
-    message = Column(Text, nullable=False)
+    # message body will represent the actual comment that users are trying to make on a post.
+    body = Column(Text, nullable=False)
 
     # created_at is in DateTime format and represents the time and date the comment was published.
     created_at = Column(DateTime, nullable=False)

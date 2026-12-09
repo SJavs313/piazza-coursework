@@ -29,4 +29,106 @@
 - Birkbeck Advanced Cloud Computing teaching materials and Piazza assignment specification.
 
 ### Related Git commit
-To be added after the initial commit is created and pushed.
+ -  fffec54 Initialise Piazza FastAPI project structure and documentation
+ - Pushed to GitHub.
+
+
+## Milestone 2 — Data models, authentication and Piazza functionality
+
+**Dates:** 1 December - 9 December 2026
+
+### Work completed - Data models
+ - created `database.py` to configure `SQLite` database engine and `SQLAlchemy` session management.
+ - Successful database connection verification.
+ - Created conceptual ER Model for database design establishing entities and attributes.
+ - Identified entity relationships and established primary and foreign keys.
+ - Designed juntion tables.
+ - Created `models.py` to represent six models: `User`, `Topic`, `Post`, `PostTopic`, `Reaction`, `Comment`.
+ - Implemented primary keys, foriegn keys, composite keys, unique constraints and check constraints.
+ - Created `seed.py` to pre-populate topic table with 4 fields: `Politics, Health, Sport and Tech`.
+ - Prevented duplicate version and verified that repeated seeding was idempotent.
+ - Updated `database.py` to enable `SQLite` foreign key enforcement.
+ - Verified that invalid foreign references were rejected.
+ - Successfully committed and pushed to GitHub.
+ - Renamed the `message` attribute to `body` in the Post and Comment SQLAlchemy models.
+- Created a backup of the existing SQLite database before modifying its structure.
+- Renamed both database columns using ALTER TABLE within a single transaction.
+- Updated the logical database schema design.
+
+
+### Design decisions - Database
+
+- Used a relational database design to maintain structured relationships between users, posts, topics, reactions and comments.
+- Used integer primary keys to uniquely identify database records.
+- Implemented a `PostTopic` junction table to allow posts to belong to multiple topics.
+- Used a composite primary key in the `Reaction` model to restrict each user to one reaction per post.
+- Used database constraints to maintain data integrity.
+- Decided to derive post status from its expiry timestamp rather than store a separate status field.
+- Decided to calculate like and dislike counts from reaction records rather than store redundant count fields.
+- Used a separate `seed.py` script to initialise the database and populate predefined topics.
+- Used explicit SQLAlchemy queries and foreign keys to manage database relationships.
+- Renamed the attributes to align with the coursework API contract, which uses `body` for post and comment requests.
+- Maintained consistent field names across the database models and planned API schemas to avoid unnecessary field mapping.
+
+### Problems and solutions - Database
+
+- SQLite does not enforce foreign key constraints by default. Resolved this by enabling `PRAGMA foreign_keys = ON` for database connections through SQLAlchemy.
+- Prevented duplicate topic records by checking whether each topic already existed before inserting it.
+- Verified database integrity by attempting to insert an invalid foreign key reference.
+
+ ### Related Git commits - Database
+
+- Commit: `0dfe866`
+- Date: 6 December 2026
+- Message: Created database.py to configure SQLite database engine and SQLAlchemy session management
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/0dfe866
+
+- Commit: `919e474`
+- Description: Implementation of six SQLAlchemy database models with primary keys, foreign keys and constraints.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/919e474
+
+- Commit: `3fe6ed5`
+- Date: 8 December 2026
+- Message: Implement database initialisation, idempotent topic seeding and foreign key enforcement
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/3fe6ed5
+
+
+### Work completed - Authentication
+- Created `schemas.py` to define Pydantic request and response schemas for user registration and login, including email, name and password validation.
+- Created `security.py` to implement password hashing, password verification, JWT generation and bearer token authentication.
+- Configured the JWT signing secret using an environment variable to prevent hardcoding sensitive information.
+- Configured JWT tokens with a 30-minute expiry period.
+- Conducted preliminary password hashing and JWT generation checks.
+- Created the `routers` directory with `__init__.py` and `auth.py`.
+- Implemented user registration and login endpoints.
+- Implemented duplicate email and invalid credential rejection.
+- Created `application.py` and implemented the `create_app()` application factory.
+- Updated `main.py` to initialise the application using the application factory.
+- Verified successful application startup and Swagger documentation.
+- Conducted preliminary authentication testing using Postman.
+- Successfully committed and pushed the authentication implementation to GitHub.
+- Captured screenshot evidence of the preliminary authentication tests.
+
+### Design decisions - Authentication
+
+- Used Pydantic schemas to validate incoming requests and define API responses.
+- Used Argon2 password hashing through `pwdlib` to prevent plaintext password storage.
+- Used JWT bearer authentication to support authenticated access to Piazza endpoints.
+- Configured a 30-minute JWT expiry period to limit token validity.
+- Stored the JWT signing secret in an environment variable rather than hardcoding it in the source code.
+- created `application.py` to support isolated automated testing.
+- Separated authentication routes from the main application to improve modularity and maintainability.
+
+### Problems and solutions - Authentication
+- Encountered a module import error when restructuring the application. Resolved this by using the correct package import: `from app.application import create_app`.
+- Implemented duplicate email handling to prevent multiple accounts from registering with the same email address.
+- Implemented Pydantic validation to reject invalid email addresses and passwords that did not meet the minimum length requirement.
+
+### Related Git commit - Authentication
+
+- Commit: `9068087`
+- Date: 8 December 2026
+- Message: Implement user registration, login, JWT authentication and application factory
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/9068087
+
+### Work completed - Piazza Functionality
