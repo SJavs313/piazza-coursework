@@ -41,6 +41,10 @@ class PostCreate(BaseModel):
     topics: list[TopicName] = Field(min_length=1)
     expires_at: AwareDatetime
 
+# Request body for creating a comment on a post.
+class CommentCreate(BaseModel):
+    body: str = Field(min_length=1, pattern=r"\S")    
+
 # Response body for a comment.
 class CommentResponse(BaseModel):
     comment_id: int

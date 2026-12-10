@@ -297,4 +297,55 @@ def react_to_post(
         likes=post_response.likes,
         dislikes=post_response.dislikes
     )
-    
+
+
+# Endpoint for creating a comment on a post.
+@router.post("/{post_id}/comments", response_model=schemas.CommentResponse, status_code=201)
+def create_comment(
+    post_id: int,
+    comment: schemas.CommentCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    # Retrieves the requested post.
+    db_post = (
+        db.query(models.Post)
+        .filter(models.Post.post_id == post_id)
+        .first()
+    )
+
+    # Rejects comments on nonexistent posts.
+    if db_post is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Post not found"
+        )
+
+    # Rejects comments on expired posts.
+    if get_post_status(db_post.expires_at) == "Expired":
+        raise HTTPException(
+            status_code=409,
+            detail="Post has expired"
+        )
+
+    # Creates a new comment record.
+    db_comment = models.Comment(
+        post_id=post_id,
+        user_id=current_user.user_id,
+        body=comment.body,
+        created_at=clock.utc_now().replace(tzinfo=None)
+    )
+
+    # Stores the comment in the database.
+    db.add(db_comment)
+    db.commit()
+    db.refresh(db_comment)
+
+    # Returns the newly created comment.
+    return schemas.CommentResponse(
+        comment_id=db_comment.comment_id,
+        user_id=db_comment.user_id,
+        post_id=db_comment.post_id,
+        body=db_comment.body,
+        created_at=db_comment.created_at.replace(tzinfo=timezone.utc)
+    )    

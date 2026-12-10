@@ -147,3 +147,13 @@
 - Implemented idempotent reactions and switching between likes and dislikes.
 - Added restrictions preventing users from reacting to their own posts and expired posts.
 - Successfully completed seven manual reaction tests using Postman, including reaction switching, duplicate prevention and invalid request rejection.
+
+- Implemented authenticated comment creation using FastAPI and SQLAlchemy.
+- Implemented validation to reject empty and whitespace-only comments.
+- Added restrictions preventing comments on expired and nonexistent posts.
+- Successfully tested comment creation, multiple comments, commenting on own posts, comment retrieval and invalid request rejection using Postman.
+
+
+
+### Problems and solutions - Piazza Functionality
+- Encountered an application startup error because the CommentCreate schema was unavailable during application reload. Resolved the issue by ensuring the updated schema was saved.
