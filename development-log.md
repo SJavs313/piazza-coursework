@@ -137,3 +137,8 @@
 - Implemented JWT-based author identification, UTC timestamps and multiple topic associations.
 - Successfully tested post creation, missing authentication, invalid topics and invalid expiry timestamps using Postman.
 - Verified database storage and topic associations, confirming that rejected requests created no additional records.
+- Implemented authenticated post retrieval by ID.
+- Introduced a reusable function for constructing post responses.
+- Implemented a controllable UTC clock and dynamic post status calculation.
+- Implemented optional topic and status filtering using SQLAlchemy queries.
+- Successfully tested post retrieval, combined filtering, empty results and invalid filter values using Postman.

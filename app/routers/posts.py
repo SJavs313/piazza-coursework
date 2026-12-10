@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from datetime import datetime, timezone
+from app import clock
 
 from app import models
 from app import schemas
@@ -10,6 +11,13 @@ from app.database import get_db
 from app.security import get_current_user
 
 router = APIRouter()
+
+# Determine whether a post is live or expired.
+def get_post_status(expires_at: datetime) -> schemas.PostStatus:
+    if clock.utc_now() >= expires_at.replace(tzinfo=timezone.utc):
+        return "Expired"
+
+    return "Live"
 
 # Endpoint for creating a new post.
 @router.post("", response_model=schemas.PostResponse, status_code=201)
@@ -19,7 +27,7 @@ def create_post(
     current_user: models.User = Depends(get_current_user)
 ):
     # Generate the creation timestamp in UTC.
-    created_at = datetime.now(timezone.utc)
+    created_at = clock.utc_now()
 
     # Convert the expiry timestamp provided by the user to UTC.
     expires_at = post.expires_at.astimezone(timezone.utc)
@@ -85,8 +93,135 @@ def create_post(
         topics=[topic.name for topic in topics],
         created_at=db_post.created_at.replace(tzinfo=timezone.utc),
         expires_at=db_post.expires_at.replace(tzinfo=timezone.utc),
-        status="Live",
+        status=get_post_status(db_post.expires_at),
         likes=0,
         dislikes=0,
         comments=[]
     )
+
+# Endpoint for retrieving a post by its ID.
+@router.get("/{post_id}", response_model=schemas.PostResponse)
+def get_post(
+    post_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):    
+
+    # Retrieves the requested post.
+    db_post = (
+        db.query(models.Post)
+        .filter(models.Post.post_id == post_id)
+        .first()
+    )
+
+    # Returns 404 if the post does not exist.
+    if db_post is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Post not found"
+        )
+    
+    return build_post_response(db_post, db)
+
+# Constructs the response for a retrieved post.
+def build_post_response(
+    db_post: models.Post,
+    db: Session
+) -> schemas.PostResponse:
+    post_id = db_post.post_id
+
+    # Retrieves the topics associated with the post.
+    topics = (
+        db.query(models.Topic)
+        .join(models.PostTopic)
+        .filter(models.PostTopic.post_id == post_id)
+        .all()
+    )
+
+    # Counts the likes associated with the post.
+    likes = (
+        db.query(models.Reaction)
+        .filter(
+            models.Reaction.post_id == post_id,
+            models.Reaction.reaction_type == "like"
+        )
+        .count()
+    )
+
+    # Counts the dislikes associated with the post.
+    dislikes = (
+        db.query(models.Reaction)
+        .filter(
+            models.Reaction.post_id == post_id,
+            models.Reaction.reaction_type == "dislike"
+        )
+        .count()
+    )
+
+    # Retrieves the comments associated with the post.
+    comments = (
+        db.query(models.Comment)
+        .filter(models.Comment.post_id == post_id)
+        .all()
+    )
+
+    # Returns the requested post.
+    return schemas.PostResponse(
+        post_id=db_post.post_id,
+        user_id=db_post.user_id,
+        title=db_post.title,
+        body=db_post.body,
+        topics=[topic.name for topic in topics],
+        created_at=db_post.created_at.replace(tzinfo=timezone.utc),
+        expires_at=db_post.expires_at.replace(tzinfo=timezone.utc),
+        status=get_post_status(db_post.expires_at),
+        likes=likes,
+        dislikes=dislikes,
+        comments=[
+            schemas.CommentResponse(
+                comment_id=comment.comment_id,
+                user_id=comment.user_id,
+                post_id=comment.post_id,
+                body=comment.body,
+                created_at=comment.created_at.replace(tzinfo=timezone.utc)
+            )
+            for comment in comments
+        ]
+    )
+
+# Endpoint for retrieving posts with optional topic and status filters.
+@router.get("", response_model=list[schemas.PostResponse])
+def get_posts(
+    topic: schemas.TopicName | None = None,
+    status: schemas.PostStatus | None = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    query = db.query(models.Post)
+
+    # Filter posts by topic if provided.
+    if topic is not None:
+        query = (
+            query.join(models.PostTopic)
+            .join(models.Topic)
+            .filter(models.Topic.name == topic)
+        )
+
+    # Retrieve the current UTC timestamp.
+    now = clock.utc_now().replace(tzinfo=None)
+
+    # Filter posts by status if provided.
+    if status == "Live":
+        query = query.filter(models.Post.expires_at > now)
+
+    elif status == "Expired":
+        query = query.filter(models.Post.expires_at <= now)
+
+    # Retrieve matching posts.
+    posts = query.all()
+
+    # Construct the response for each post.
+    return [
+        build_post_response(post, db)
+        for post in posts
+    ]
