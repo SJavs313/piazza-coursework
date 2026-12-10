@@ -63,4 +63,14 @@ class PostResponse(BaseModel):
     status: PostStatus
     likes: int
     dislikes: int
-    comments: list[CommentResponse]    
+    comments: list[CommentResponse]
+
+# Request body for reacting to a post.
+class ReactionCreate(BaseModel):
+    value: Literal["like", "dislike"]        
+
+# Response containing the updated reaction counts.
+class ReactionResponse(BaseModel):
+    post_id: int
+    likes: int
+    dislikes: int    

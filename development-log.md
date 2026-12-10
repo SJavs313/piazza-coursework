@@ -35,7 +35,7 @@
 
 ## Milestone 2 — Data models, authentication and Piazza functionality
 
-**Dates:** 1 December - 9 December 2026
+**Dates:** 1 December - 10 December 2026
 
 ### Work completed - Data models
  - created `database.py` to configure `SQLite` database engine and `SQLAlchemy` session management.
@@ -46,7 +46,7 @@
  - Created `models.py` to represent six models: `User`, `Topic`, `Post`, `PostTopic`, `Reaction`, `Comment`.
  - Implemented primary keys, foriegn keys, composite keys, unique constraints and check constraints.
  - Created `seed.py` to pre-populate topic table with 4 fields: `Politics, Health, Sport and Tech`.
- - Prevented duplicate version and verified that repeated seeding was idempotent.
+ - Prevented duplicate topic records and verified that repeated seeding was idempotent.
  - Updated `database.py` to enable `SQLite` foreign key enforcement.
  - Verified that invalid foreign references were rejected.
  - Successfully committed and pushed to GitHub.
@@ -142,3 +142,8 @@
 - Implemented a controllable UTC clock and dynamic post status calculation.
 - Implemented optional topic and status filtering using SQLAlchemy queries.
 - Successfully tested post retrieval, combined filtering, empty results and invalid filter values using Postman.
+
+- Implemented authenticated like and dislike reactions.
+- Implemented idempotent reactions and switching between likes and dislikes.
+- Added restrictions preventing users from reacting to their own posts and expired posts.
+- Successfully completed seven manual reaction tests using Postman, including reaction switching, duplicate prevention and invalid request rejection.

@@ -225,3 +225,76 @@ def get_posts(
         build_post_response(post, db)
         for post in posts
     ]
+
+
+
+# Endpoint for adding or updating a reaction to a post.
+@router.put("/{post_id}/reaction", response_model=schemas.ReactionResponse)
+def react_to_post(
+    post_id: int,
+    reaction: schemas.ReactionCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    # Retrieves the requested post.
+    db_post = (
+        db.query(models.Post)
+        .filter(models.Post.post_id == post_id)
+        .first()
+    )
+
+    # Rejects reactions to nonexistent posts.
+    if db_post is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Post not found"
+        )
+
+    # Rejects reactions to expired posts.
+    if get_post_status(db_post.expires_at) == "Expired":
+        raise HTTPException(
+            status_code=409,
+            detail="Post has expired"
+        )
+
+    # Prevents users from reacting to their own posts.
+    if db_post.user_id == current_user.user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Cannot react to your own post"
+        )
+
+    # Checks whether the user has already reacted.
+    existing_reaction = (
+        db.query(models.Reaction)
+        .filter(
+            models.Reaction.post_id == post_id,
+            models.Reaction.user_id == current_user.user_id
+        )
+        .first()
+    )
+
+    # Creates a reaction if one does not already exist.
+    if existing_reaction is None:
+        db_reaction = models.Reaction(
+            post_id=post_id,
+            user_id=current_user.user_id,
+            reaction_type=reaction.value
+        )
+        db.add(db_reaction)
+
+    # Updates the existing reaction if it has changed.
+    elif existing_reaction.reaction_type != reaction.value:
+        existing_reaction.reaction_type = reaction.value
+
+    db.commit()
+
+    # Retrieves the updated reaction counts.
+    post_response = build_post_response(db_post, db)
+
+    return schemas.ReactionResponse(
+        post_id=post_id,
+        likes=post_response.likes,
+        dislikes=post_response.dislikes
+    )
+    
