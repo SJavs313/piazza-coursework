@@ -226,6 +226,15 @@ def get_posts(
         for post in posts
     ]
 
+# Determines the required reaction transition for direct unit testing.
+def reaction_transition(existing_value, requested_value):
+    if existing_value is None:
+        return "create"
+
+    if existing_value == requested_value:
+        return "unchanged"
+
+    return "switch"
 
 
 # Endpoint for adding or updating a reaction to a post.
@@ -274,8 +283,17 @@ def react_to_post(
         .first()
     )
 
+    # Determines the user's existing reaction value.
+    existing_value = None
+
+    if existing_reaction is not None:
+        existing_value = existing_reaction.reaction_type
+
+    # Determines the required reaction transition.
+    transition = reaction_transition(existing_value, reaction.value)
+
     # Creates a reaction if one does not already exist.
-    if existing_reaction is None:
+    if transition == "create":
         db_reaction = models.Reaction(
             post_id=post_id,
             user_id=current_user.user_id,
@@ -284,9 +302,9 @@ def react_to_post(
         db.add(db_reaction)
 
     # Updates the existing reaction if it has changed.
-    elif existing_reaction.reaction_type != reaction.value:
+    elif transition == "switch":
         existing_reaction.reaction_type = reaction.value
-
+        
     db.commit()
 
     # Retrieves the updated reaction counts.
