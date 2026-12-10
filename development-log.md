@@ -153,7 +153,47 @@
 - Added restrictions preventing comments on expired and nonexistent posts.
 - Successfully tested comment creation, multiple comments, commenting on own posts, comment retrieval and invalid request rejection using Postman.
 
+- Implemented a separate topics router for topic-specific endpoints.
+- Implemented authenticated retrieval of the most-active live post within a requested topic.
+- Implemented ranking based on combined likes and dislikes, newest creation timestamp and lowest post identifier.
+- Reused the existing post response function to avoid code duplication.
+- Successfully completed four manual tests using Postman, including most-active post retrieval, empty results, invalid topic rejection and missing authentication rejection.
+
+- Completed the implementation of all planned Piazza application endpoints.
+
+
+### Design decisions - Piazza Functionality
+- Created a separate topics router to maintain consistency between API resource prefixes and router responsibilities.
+- Used Python's built-in max() function with a tuple-based ranking key to implement the required ranking criteria without engaging with complex SQL queries.
+
 
 
 ### Problems and solutions - Piazza Functionality
 - Encountered an application startup error because the CommentCreate schema was unavailable during application reload. Resolved the issue by ensuring the updated schema was saved.
+
+
+### Related Git commits - Piazza Functionality
+
+- Commit: `db746a6`
+- Description: Refactored post and comment body fields to align with the project specification.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/db746a6
+
+- Commit: `249637c`
+- Date: 9 December 2026
+- Description: Implemented authenticated post creation with topics and input validation.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/249637c
+
+- Commit: `24ac9f5`
+- Date: 10 December 2026
+- Description: Implemented post retrieval, UTC expiry calculation and topic and status filtering.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/24ac9f5
+
+- Commit: `d2303a7`
+- Date: 10 December 2026
+- Description: Implemented authenticated like and dislike reactions with validation and reaction switching.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/d2303a7
+
+- Commit: `10042ee`
+- Date: 10 December 2026
+- Description: Implemented authenticated comment creation with validation and expiry restriction.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/10042ee
