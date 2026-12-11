@@ -197,3 +197,65 @@
 - Date: 10 December 2026
 - Description: Implemented authenticated comment creation with validation and expiry restriction.
 - GitHub: https://github.com/SJavs313/piazza-coursework/commit/10042ee
+
+- Commit: `0280254`
+- Date: 10 December 2026
+- Description: Completed Milestone 2 - Piazza application functionality and most-active post ranking.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/0280254
+
+## Milestone 3 — Automated testing
+
+**Dates:** 10 December - 11 December 2026
+
+### Work completed
+
+- Created the tests directory containing `conftest.py`, `test_rules.py` and `test_api.py`.
+- Implemented pytest fixtures to provide isolated temporary SQLite databases.
+- Implemented unit tests for post expiry boundaries, reaction transitions and post ranking.
+- Implemented API integration tests using FastAPI TestClient.
+- Implemented automated coverage of all 20 required Piazza scenarios (TC01–TC20).
+- Implemented additional tests for duplicate registration, incorrect login credentials, invalid and expired tokens, invalid input and missing resources.
+- Tested repeated and switched reactions, empty comments, multiple-topic posts and empty ranking results.
+- Verified that expired posts reject new reactions and comments while remaining readable.
+- Implemented a database persistence test to verify that stored data survives closing and reopening the application.
+- Successfully executed 13 unit tests and 16 API integration tests.
+- Successfully executed the complete test suite using `python -m pytest -v`.
+- All 29 tests passed with no failures or skipped tests.
+- Captured screenshot evidence of the automated testing results.
+- Saved the complete pytest output in `pytest-results.txt`.
+- Created `test-matrix.xlsx` to map testing requirements to individual test names and results.
+- Updated `README.md` with test execution instructions, coverage and results.
+
+### Design decisions
+
+- Used pytest fixtures and temporary SQLite database files to prevent tests from modifying the development database.
+- Used the existing application factory to create isolated application instances for testing.
+- Used monkeypatch to control the application clock and test expiry without waiting for posts to expire.
+- Used parameterised unit tests to cover expiry boundaries and reaction transitions.
+- Used helper functions to register users, authenticate users and create posts to reduce code duplication.
+- Grouped related Piazza scenarios within a single integration test to verify the required sequence of interactions.
+- Used two application instances connected to the same temporary database to verify data persistence.
+- Used Microsoft Excel to create the test matrix.
+
+### Problems and solutions
+
+- Encountered incorrect expected status codes when testing invalid login credentials. Corrected the assertions to expect HTTP 401.
+- Corrected an import error relating to the security module.
+- Identified and corrected duplicate test function names to ensure that pytest discovered both tests.
+- Encountered a Starlette deprecation warning relating to httpx. All tests passed despite the warning, and the existing pinned dependencies were retained.
+
+### Sources and assistance
+
+- Birkbeck Advanced Cloud Computing Week 3 testing activity.
+- Week 4 authentication teaching materials.
+- Piazza coursework specification and required testing scenarios.
+
+
+### Related Git commits
+
+- Commit: `ecf4bbc`
+- Date: 10 December 2026
+- Description: Implemented isolated test fixtures and unit tests for expiry, reaction transitions and post ranking.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/ecf4bbc
+
+

@@ -1,5 +1,10 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+
+import jwt
+from fastapi.testclient import TestClient
+
 from app import clock
+from app.security import SECRET_KEY, ALGORITHM
 
 
 def test_health_check(client):
@@ -463,4 +468,297 @@ def test_using_controlled_clock(client, monkeypatch):
     assert posts[0]["likes"] == 2
     assert posts[0]["dislikes"] == 1
 
-    
+# Tests that duplicate email registration is rejected.
+def test_duplicate_registration(client):
+    register_and_login(client, "Olga", "olga@example.com")
+
+    response = client.post(
+        "/auth/register",
+        json={
+            "name": "Olga",
+            "email": "olga@example.com",
+            "password": "TestPassword123"
+        }
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Email already registered"}
+
+# Tests that incorrect login email is rejected.
+def test_incorrect_login_email(client):
+    register_and_login(client, "Olga", "olga@example.com")
+
+    response = client.post(
+        "/auth/login",
+        json={
+            "email": "incorrectemail@example.com",
+            "password": "TestPassword123"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid email or password"}
+
+
+# Tests that incorrect login password is rejected.
+def test_incorrect_login_password(client):
+    register_and_login(client, "Olga", "olga@example.com")
+
+    response = client.post(
+        "/auth/login",
+        json={
+            "email": "olga@example.com",
+            "password": "WrongPassword123"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid email or password"}
+
+
+# Tests that an invalid JWT token is rejected.
+def test_invalid_token(client):
+    response = client.get(
+        "/posts",
+        headers={"Authorization": "Bearer invalid-token"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid token"}
+
+
+# Tests expired JWT token is rejected.
+def test_expired_token(client):
+    register_and_login(client, "Olga", "olga@example.com")
+
+    expired_token = jwt.encode(
+        {
+            "sub": "olga@example.com",
+            "exp": datetime.now(timezone.utc) - timedelta(minutes=1)
+        },
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
+
+    response = client.get(
+        "/posts",
+        headers={"Authorization": f"Bearer {expired_token}"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid token"}  
+
+
+# Tests that invalid post input is rejected.
+# This tests attempts to publish a post without a topic.
+def test_invalid_post_input(client, monkeypatch):
+    now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(clock, "utc_now", lambda: now)
+
+    olga_token = register_and_login(client, "Olga", "olga@example.com")
+
+    response = client.post(
+        "/posts",
+        headers={"Authorization": f"Bearer {olga_token}"},
+        json={
+            "title": "Cloud Computing",
+            "body": "How have the use of containers enhanced the cloud computing space?",
+            "topics": [],
+            "expires_at": "2027-06-01T12:00:00Z"
+        }
+    )
+
+    assert response.status_code == 422   
+
+
+# Tests that requests for non-existant posts are rejected.
+def test_missing_post(client):
+    olga_token = register_and_login(client, "Olga", "olga@example.com")
+
+    response = client.get(
+        "/posts/999",
+        headers={"Authorization": f"Bearer {olga_token}"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Post not found"}
+
+    response = client.put(
+        "/posts/999/reaction",
+        headers={"Authorization": f"Bearer {olga_token}"},
+        json={"value": "like"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Post not found"}
+
+    response = client.post(
+        "/posts/999/comments",
+        headers={"Authorization": f"Bearer {olga_token}"},
+        json={"body": "Great post!"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Post not found"}   
+
+# Tests repeated and switched reactions.
+def test_repeated_and_switched_reactions(client, monkeypatch):
+    now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(clock, "utc_now", lambda: now)
+
+    olga_token = register_and_login(client, "Olga", "olga@example.com")
+    nick_token = register_and_login(client, "Nick", "nick@example.com")
+
+    olga_post = create_post(
+        client,
+        olga_token,
+        "Cloud Computing",
+        "Introduction to containerization",
+        ["Tech"],
+        "2027-06-01T12:00:00Z"
+    )
+
+    # Nick likes Olga's post.
+    response = client.put(
+        f"/posts/{olga_post['post_id']}/reaction",
+        headers={"Authorization": f"Bearer {nick_token}"},
+        json={"value": "like"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["likes"] == 1
+    assert response.json()["dislikes"] == 0
+
+    # Nick repeats the same reaction.
+    response = client.put(
+        f"/posts/{olga_post['post_id']}/reaction",
+        headers={"Authorization": f"Bearer {nick_token}"},
+        json={"value": "like"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["likes"] == 1
+    assert response.json()["dislikes"] == 0
+
+    # Nick switches his reaction to dislike.
+    response = client.put(
+        f"/posts/{olga_post['post_id']}/reaction",
+        headers={"Authorization": f"Bearer {nick_token}"},
+        json={"value": "dislike"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["likes"] == 0
+    assert response.json()["dislikes"] == 1
+
+    # Verify the stored reaction counts.
+    response = client.get(
+        f"/posts/{olga_post['post_id']}",
+        headers={"Authorization": f"Bearer {olga_token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["likes"] == 0
+    assert response.json()["dislikes"] == 1
+
+# Tests that posts with empty comments is rejected.
+def test_empty_comment(client, monkeypatch):
+    now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(clock, "utc_now", lambda: now)
+
+    olga_token = register_and_login(client, "Olga", "olga@example.com")
+
+    olga_post = create_post(
+        client,
+        olga_token,
+        "Cloud Computing",
+        "Introduction to containerization",
+        ["Tech"],
+        "2027-06-01T12:00:00Z"
+    )
+
+    response = client.post(
+        f"/posts/{olga_post['post_id']}/comments",
+        headers={"Authorization": f"Bearer {olga_token}"},
+        json={"body": ""}
+    )
+
+    assert response.status_code == 422 
+
+
+# Tests that posts can be associated with multiple topics.
+def test_multiple_topic_post(client, monkeypatch):
+    now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(clock, "utc_now", lambda: now)
+
+    olga_token = register_and_login(client, "Olga", "olga@example.com")
+
+    olga_post = create_post(
+        client,
+        olga_token,
+        "Tech advancements in healthcare",
+        "How advancements in tech has helped the healthcare sector",
+        ["Tech", "Health"],
+        "2027-06-01T12:00:00Z"
+    )
+
+    assert set(olga_post["topics"]) == {"Tech", "Health"}
+
+    # Verify that the post appears when browsing either topic.
+    for topic in ["Tech", "Health"]:
+        response = client.get(
+            "/posts",
+            headers={"Authorization": f"Bearer {olga_token}"},
+            params={"topic": topic}
+        )
+
+        assert response.status_code == 200
+
+        posts = response.json()
+        assert len(posts) == 1
+        assert posts[0]["post_id"] == olga_post["post_id"]
+        assert set(posts[0]["topics"]) == {"Tech", "Health"}    
+
+# Tests that ranking returns an empty list when no posts exist.
+def test_empty_ranking(client):
+    olga_token = register_and_login(client, "Olga", "olga@example.com")
+
+    response = client.get(
+        "/topics/Tech/most-active",
+        headers={"Authorization": f"Bearer {olga_token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [] 
+
+# Tests that stored data survives reopening the application.
+def test_database_persistence(app_factory, monkeypatch):
+    now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(clock, "utc_now", lambda: now)
+
+    # Create a post using the first application instance.
+    with TestClient(app_factory()) as client:
+        olga_token = register_and_login(
+            client, "Olga", "olga@example.com"
+        )
+
+        olga_post = create_post(
+            client,
+            olga_token,
+            "Cloud Computing",
+            "Introduction to containerization",
+            ["Tech"],
+            "2027-06-01T12:00:00Z"
+        )
+
+    # Reopen the application using the same database.
+    with TestClient(app_factory()) as client:
+        response = client.get(
+            f"/posts/{olga_post['post_id']}",
+            headers={"Authorization": f"Bearer {olga_token}"}
+        )
+
+        assert response.status_code == 200
+        assert response.json() == olga_post
+
+        
