@@ -33,6 +33,9 @@
  - Pushed to GitHub.
 
 
+
+
+
 ## Milestone 2 — Data models, authentication and Piazza functionality
 
 **Dates:** 1 December - 10 December 2026
@@ -203,6 +206,10 @@
 - Description: Completed Milestone 2 - Piazza application functionality and most-active post ranking.
 - GitHub: https://github.com/SJavs313/piazza-coursework/commit/0280254
 
+
+
+
+
 ## Milestone 3 — Automated testing
 
 **Dates:** 10 December - 11 December 2026
@@ -248,7 +255,6 @@
 
 - Birkbeck Advanced Cloud Computing Week 3 testing activity.
 - Week 4 authentication teaching materials.
-- Piazza coursework specification and required testing scenarios.
 
 
 ### Related Git commits
@@ -258,4 +264,59 @@
 - Description: Implemented isolated test fixtures and unit tests for expiry, reaction transitions and post ranking.
 - GitHub: https://github.com/SJavs313/piazza-coursework/commit/ecf4bbc
 
+- Commit: `da464c0`
+- Date: 11 December 2026
+- Description: Completed Milestone 3 - Automated testing, test matrix and testing documentation.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/da464c0
 
+
+
+## Milestone 4 — Docker containerisation and GCP VM deployment
+
+**Date:** 11 December 2026
+
+### Work completed
+
+- Updated `database.py` to support a configurable database location.
+- Created the Dockerfile, `.dockerignore` and `.env.example`.
+- Re-executed the automated test suite with all 29 tests passing.
+- Built and deployed the Piazza Docker image on the existing GCP VM lab-5.
+- Published and pulled version 1 of the image using Docker Hub.
+- Verified application health and external API access.
+- Successfully replaced the container and retrieved the original stored post.
+- Captured deployment evidence and updated `README.md`.
+- Logged out of Docker Hub and stopped the container.
+
+### Design decisions
+
+- Used Python 3.14 slim to maintain consistency with the development environment.
+- Used environment variables to configure the database location and JWT secret.
+- Used a named volume mounted at `/data` for persistent SQLite storage.
+- Configured database initialisation and topic seeding before application startup.
+- Used explicit image version tags to identify deployed versions.
+
+### Problems and solutions
+
+- Encountered non-blocking Docker build and credential storage warnings. The deployment completed successfully, and Docker Hub credentials were removed through logout.
+
+### Deployment results
+
+- Docker Hub image: `sjaved786/piazza-api:1`
+- Digest: `sha256:44c160afa0dee6532ccbca7c109c524aa4ed302b052f9961359b1ae876085c95`
+- Original container ID: `349c5df96c9b`
+- Replacement container ID: `ea73a2a3e3f8`
+- Named volume: `piazza-data`
+- Database location: `/data/piazza.db`
+
+Successfully retrieved post ID 1 with identical response body values before and after container replacement, confirming database persistence.
+
+### Sources and assistance
+
+- Birkbeck Advanced Cloud Computing Week 6 Docker teaching materials.
+
+### Related Git commits
+
+- Commit: `bfb2a82`
+- Date: 11 December 2026
+- Description: Configured Docker packaging, db location and runtime env settings.
+- GitHub: https://github.com/SJavs313/piazza-coursework/commit/bfb2a82

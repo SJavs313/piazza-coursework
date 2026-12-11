@@ -11,7 +11,8 @@ A RESTful discussion platform backend developed using FastAPI for the Advanced C
 - SQLite
 - JWT authentication
 - pytest
-- Docker and Kubernetes (planned)
+- Docker
+- Kubernetes (planned)
 
 ## Project setup
 
@@ -67,7 +68,7 @@ The project is being developed incrementally across five coursework milestones.
 - Milestone 1: Project initialisation - Complete
 - Milestone 2: Application functionality - Complete
 - Milestone 3: Automated testing - Complete
-- Milestone 4: Docker containerisation - Planned
+- Milestone 4: Docker containerisation - Complete
 - Milestone 5: Google Kubernetes Engine deployment - Planned
 
 Development decisions and progress are recorded in [development-log.md](development-log.md).
@@ -102,7 +103,7 @@ Pytest fixtures provide an isolated temporary SQLite database for each API test.
 
 ### Test results
 
-- Test execution date: 11 Decembner 2026.
+- Test execution date: 11 December 2026.
 
 - Test types: Unit tests and API integration tests.
 
@@ -119,4 +120,97 @@ Pytest fixtures provide an isolated temporary SQLite database for each API test.
 
 ## Deployment
 
-Docker and Google Kubernetes Engine deployment instructions will be added during Milestones 4 and 5.
+### Docker containerisation
+
+The application is packaged using Docker and was deployed and tested on a Google Cloud VM.
+
+### Configuration
+
+Create the runtime configuration file from the example provided:
+
+`cp -i .env.example .env`
+
+
+Configure the following environment variables in the .env file:
+
+- `DATABASE_URL=sqlite:////data/piazza.db`
+
+- `JWT_SECRET=your-private-secret`
+
+Replace th JWT secret placeholder with the acutal privata signing secret (must contain at least 32 characters).
+
+The .env file and SQLite database files are excluded from Git and the Docker image.
+
+
+
+### Building and running the image
+
+Build the Docker image from the project root:
+
+`docker build -t piazza-api:1 .`
+
+Create a named volume for persistent database storage:
+
+`docker volume create piazza-data`
+
+Run the container:
+
+`docker run -d --name piazza-api -p 80:8000 --env-file .env --mount type=volume,source=piazza-data,target=/data piazza-api:1`
+
+Check the container status:
+
+`docker ps -a`
+
+Check the application logs:
+
+`docker logs piazza-api`
+
+Verify the health endpoint:
+
+`curl -i http://127.0.0.1/health`
+
+Access the API documentation through the VM's external IP address using http://YOUR_VM_EXTERNAL_IP/docs.
+
+### Docker Hub
+
+The application image is published to a public Docker Hub repository:
+
+[Docker Hub - Piazza API](https://hub.docker.com/r/sjaved786/piazza-api)
+
+Image reference: sjaved786/piazza-api:1
+
+Image digest: sha256:44c160afa0dee6532ccbca7c109c524aa4ed302b052f9961359b1ae876085c95
+
+Pull the published image:
+
+`docker pull sjaved786/piazza-api:1`
+
+Stop and remove the existing container:
+
+`docker stop piazza-api`
+
+`docker rm piazza-api`
+
+Create a replacement container using the published image and the same named volume:
+
+`docker run -d --name piazza-api -p 80:8000 --env-file .env --mount type=volume,source=piazza-data,target=/data sjaved786/piazza-api:1`
+
+### Deployment verification
+
+The Docker deployment was successfully verified on 11 December 2026 using the GCP VM lab-5.
+
+- Successful image build, publication and retrieval from Docker Hub.
+
+- Successful health checks and external API access.
+
+- Authenticated post creation and retrieval.
+
+- Successful container replacement using the published image.
+
+- Retrieval of the same stored post after container replacement.
+
+The SQLite database persists independently of the container through the piazza-data named volume mounted at /data.
+
+### Google Kubernetes Engine
+
+Kubernetes deployment instructions will be added during Milestone 5.
