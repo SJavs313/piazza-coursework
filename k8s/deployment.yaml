@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: piazza-api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: piazza-api
+  template:
+    metadata:
+      labels:
+        app: piazza-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: piazza-api
+          image: sjaved786/piazza-api:1
+          ports:
+            - name: http
+              containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/piazza.db"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: piazza-secret
+                  key: JWT_SECRET
+          volumeMounts:
+            - name: piazza-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+      volumes:
+        - name: piazza-data
+          persistentVolumeClaim:
+            claimName: piazza-pvc
