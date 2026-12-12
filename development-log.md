@@ -25,7 +25,7 @@
 - No significant setup problems encountered.
 - Confirmed that the HTTP 404 response for `/` is expected because no root endpoint has been implemented.
 
-### Sources and assistance
+### Supporting tools and materials
 - Birkbeck Advanced Cloud Computing teaching materials and Piazza assignment specification.
 
 ### Related Git commit
@@ -41,19 +41,19 @@
 **Dates:** 1 December - 10 December 2026
 
 ### Work completed - Data models
- - created `database.py` to configure `SQLite` database engine and `SQLAlchemy` session management.
- - Successful database connection verification.
- - Created conceptual ER Model for database design establishing entities and attributes.
- - Identified entity relationships and established primary and foreign keys.
- - Designed juntion tables.
- - Created `models.py` to represent six models: `User`, `Topic`, `Post`, `PostTopic`, `Reaction`, `Comment`.
- - Implemented primary keys, foriegn keys, composite keys, unique constraints and check constraints.
- - Created `seed.py` to pre-populate topic table with 4 fields: `Politics, Health, Sport and Tech`.
- - Prevented duplicate topic records and verified that repeated seeding was idempotent.
- - Updated `database.py` to enable `SQLite` foreign key enforcement.
- - Verified that invalid foreign references were rejected.
- - Successfully committed and pushed to GitHub.
- - Renamed the `message` attribute to `body` in the Post and Comment SQLAlchemy models.
+- created `database.py` to configure `SQLite` database engine and `SQLAlchemy` session management.
+- Successful database connection verification.
+- Created conceptual ER Model for database design establishing entities and attributes.
+- Identified entity relationships and established primary and foreign keys.
+- Designed juntion tables.
+- Created `models.py` to represent six models: `User`, `Topic`, `Post`, `PostTopic`, `Reaction`, `Comment`.
+- Implemented primary keys, foriegn keys, composite keys, unique constraints and check constraints.
+- Created `seed.py` to pre-populate topic table with 4 fields: `Politics, Health, Sport and Tech`.
+- Prevented duplicate topic records and verified that repeated seeding was idempotent.
+- Updated `database.py` to enable `SQLite` foreign key enforcement.
+- Verified that invalid foreign references were rejected.
+- Successfully committed and pushed to GitHub.
+- Renamed the `message` attribute to `body` in the Post and Comment SQLAlchemy models.
 - Created a backup of the existing SQLite database before modifying its structure.
 - Renamed both database columns using ALTER TABLE within a single transaction.
 - Updated the logical database schema design.
@@ -81,19 +81,10 @@
 
  ### Related Git commits - Database
 
-- Commit: `0dfe866`
-- Date: 6 December 2026
-- Message: Created database.py to configure SQLite database engine and SQLAlchemy session management
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/0dfe866
+- 0dfe866 - SQLite database configuration and SQLAlchemy session management.
+- 919e474 - Implementation of six SQLAlchemy database models.
+- 3fe6ed5 - Database initialisation, topic seeding and foreign key enforcement.
 
-- Commit: `919e474`
-- Description: Implementation of six SQLAlchemy database models with primary keys, foreign keys and constraints.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/919e474
-
-- Commit: `3fe6ed5`
-- Date: 8 December 2026
-- Message: Implement database initialisation, idempotent topic seeding and foreign key enforcement
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/3fe6ed5
 
 
 ### Work completed - Authentication
@@ -127,12 +118,11 @@
 - Implemented duplicate email handling to prevent multiple accounts from registering with the same email address.
 - Implemented Pydantic validation to reject invalid email addresses and passwords that did not meet the minimum length requirement.
 
+
 ### Related Git commit - Authentication
 
-- Commit: `9068087`
-- Date: 8 December 2026
-- Message: Implement user registration, login, JWT authentication and application factory
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/9068087
+- 9068087 - User registration, login, JWT authentication and application factory.
+
 
 ### Work completed - Piazza Functionality
 - Implemented authenticated post creation using FastAPI and SQLAlchemy.
@@ -175,37 +165,15 @@
 - Encountered an application startup error because the CommentCreate schema was unavailable during application reload. Resolved the issue by ensuring the updated schema was saved.
 
 
+
 ### Related Git commits - Piazza Functionality
 
-- Commit: `db746a6`
-- Description: Refactored post and comment body fields to align with the project specification.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/db746a6
-
-- Commit: `249637c`
-- Date: 9 December 2026
-- Description: Implemented authenticated post creation with topics and input validation.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/249637c
-
-- Commit: `24ac9f5`
-- Date: 10 December 2026
-- Description: Implemented post retrieval, UTC expiry calculation and topic and status filtering.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/24ac9f5
-
-- Commit: `d2303a7`
-- Date: 10 December 2026
-- Description: Implemented authenticated like and dislike reactions with validation and reaction switching.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/d2303a7
-
-- Commit: `10042ee`
-- Date: 10 December 2026
-- Description: Implemented authenticated comment creation with validation and expiry restriction.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/10042ee
-
-- Commit: `0280254`
-- Date: 10 December 2026
-- Description: Completed Milestone 2 - Piazza application functionality and most-active post ranking.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/0280254
-
+- db746a6 - Refactored post and comment body fields.
+- 249637c - Authenticated post creation with topics and input validation.
+- 24ac9f5 - Post retrieval, UTC expiry calculation and topic and status filtering.
+- d2303a7 - Authenticated reactions, validation and reaction switching.
+- 10042ee - Authenticated comment creation, validation and expiry restrictions.
+- 0280254 - Completed Milestone 2 - Piazza application functionality and most-active post ranking.
 
 
 
@@ -251,7 +219,7 @@
 - Identified and corrected duplicate test function names to ensure that pytest discovered both tests.
 - Encountered a Starlette deprecation warning relating to httpx. All tests passed despite the warning, and the existing pinned dependencies were retained.
 
-### Sources and assistance
+### Supporting tools and materials
 
 - Birkbeck Advanced Cloud Computing Week 3 testing activity.
 - Week 4 authentication teaching materials.
@@ -259,15 +227,8 @@
 
 ### Related Git commits
 
-- Commit: `ecf4bbc`
-- Date: 10 December 2026
-- Description: Implemented isolated test fixtures and unit tests for expiry, reaction transitions and post ranking.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/ecf4bbc
-
-- Commit: `da464c0`
-- Date: 11 December 2026
-- Description: Completed Milestone 3 - Automated testing, test matrix and testing documentation.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/da464c0
+- ecf4bbc - Isolated test fixtures and unit tests for expiry, reaction transitions and post ranking.
+- da464c0 - Completed Milestone 3 - Automated testing, test matrix and testing documentation.
 
 
 
@@ -299,6 +260,7 @@
 
 - Encountered non-blocking Docker build and credential storage warnings. The deployment completed successfully, and Docker Hub credentials were removed through logout.
 
+
 ### Deployment results
 
 - Docker Hub image: `sjaved786/piazza-api:1`
@@ -310,13 +272,63 @@
 
 Successfully retrieved post ID 1 with identical response body values before and after container replacement, confirming database persistence.
 
-### Sources and assistance
+### Supporting tools and materials
 
 - Birkbeck Advanced Cloud Computing Week 6 Docker teaching materials.
 
 ### Related Git commits
 
-- Commit: `bfb2a82`
-- Date: 11 December 2026
-- Description: Configured Docker packaging, db location and runtime env settings.
-- GitHub: https://github.com/SJavs313/piazza-coursework/commit/bfb2a82
+- bfb2a82 - Docker packaging, database location and runtime environment configuration.
+- 0fe5759 - Completed Milestone 4 - Docker containerisation, GCP VM deployment and persistence verification.
+
+
+
+
+## Milestone 5 - Google Kubernetes Engine (GKE) deployment
+
+**Date** 12 December 2026
+
+### Work Completed
+
+- Created the relevant k8 configuration files (Deployment.yaml, service.yaml and pvc.yaml).
+- Created GKE cluster with one worker node.
+- Configured the JWT signing secret using a Kubernetes Secret.
+- Deployed version 1 and verified external API access.
+- Verified automatic Pod replacement and database persistence.
+- Successfully deployed version 2 and verified existing data retrieval and new database writes.
+- Removed GKE resources after collecting deployment evidence.
+- Completed regression testing and updated the README.
+
+### Design decisions
+
+- Used exisiting lab-5 VM.
+- Used one API replica and the Recreate strategy for SQLite compatibility.
+- Used a LoadBalancer Service for external API access.
+- Configured non-root execution and fsGroup permissions for version 2.
+
+### Problems encountered and solutions
+
+- Version 1 was incompatible with the initial non-root security configuration. Non-root enforcement was temporarily removed.
+- Version 2 introduced a non-root user and fsGroup permissions to enable persistent database access.
+- Runtime inspection confirmed a non-root user ID.
+
+### Results
+
+- Successful external API access and authenticated post creation.
+- Original post retained after Pod replacement and version update.
+- Successful database writes using version 2.
+- All 29 automated tests passed.
+- GKE cluster and associated resources successfully removed.
+
+### Supporting tools and materials
+
+- Week 5 Linux and security teaching material.
+- Week 6 Docker and persistent storage practicals.
+- Week 7 Kubernetes practicals.
+- ChatGPT technical explanations of issues and debugging support.
+
+### Related commits
+
+- 9ca89dc - Kubernetes configuration.
+- d932468 - Version 1 container compatibility.
+- 20ed2d8 - Version 2 non-root execution and persistent volume permissions.
