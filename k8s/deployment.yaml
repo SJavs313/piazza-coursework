@@ -15,7 +15,6 @@ spec:
         app: piazza-api
     spec:
       securityContext:
-        runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
