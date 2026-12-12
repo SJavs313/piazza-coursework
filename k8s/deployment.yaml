@@ -15,11 +15,13 @@ spec:
         app: piazza-api
     spec:
       securityContext:
+        runAsNonRoot: true
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: piazza-api
-          image: sjaved786/piazza-api:1
+          image: sjaved786/piazza-api:2
           ports:
             - name: http
               containerPort: 8000
